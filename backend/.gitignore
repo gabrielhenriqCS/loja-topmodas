@@ -1,0 +1,8 @@
+node_modules/
+.gitattributes
+dist/
+.env
+prisma-8.md
+.devin
+.cursor
+.claude

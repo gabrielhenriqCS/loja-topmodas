@@ -1,0 +1,91 @@
+// use prisma-8
+
+model Perfil {
+  id           Int      @id @default(autoincrement())
+  nomeCompleto String   @map("nome_completo")
+  email        String   @unique
+  senha        String
+  funcao       String   @default("admin")
+  criadoEm     DateTime @default(now()) @map("criado_em")
+
+  @@map("perfis")
+}
+
+model Categoria {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  slug      String    @unique
+  ativo     Boolean   @default(true)
+  produtos  Produto[]
+
+  @@map("categorias")
+}
+
+model Conjuntos {
+  id             Int                @id @default(autoincrement())
+  titulo         String
+  slug           String             @unique
+  descricao      String?
+  imagemCapa     String?            @map("imagem_capa")
+  status         String             @default("ativo")
+  produtos       ConjuntoProduto[]
+
+  @@map("conjuntos")
+}
+
+model Produto {
+  id          Int                @id @default(autoincrement())
+  titulo      String
+  slug        String             @unique
+  descricao   String?
+  preco       Decimal(precision: 10, scale: 2)            
+  ativo       Boolean            @default(true)
+  categoriaId Int                @map("categoria_id")
+  categoria   Categoria          @relation(fields: [categoriaId], references: [id])
+  imagens     ImagemProduto[]
+  tamanhos    TamanhoProduto[]
+  conjuntos   ConjuntoProduto[]
+  interesses  InteresseProduto[]
+
+  @@map("produtos")
+}
+
+model ConjuntoProduto {
+  conjuntoId Int      @map("conjunto_id")
+  produtoId  Int      @map("produto_id")
+  conjunto   Conjuntos @relation(fields: [conjuntoId], references: [id])
+  produto    Produto  @relation(fields: [produtoId], references: [id])
+
+  @@id([conjuntoId, produtoId])
+  @@map("conjuntos_produtos")
+}
+
+model ImagemProduto {
+  id         Int     @id @default(autoincrement())
+  produtoId  Int     @map("produto_id")
+  urlImagem  String  @map("url_imagem")
+  posicao    Int     @default(0)
+  produto    Produto @relation(fields: [produtoId], references: [id])
+
+  @@map("imagens_produtos")
+}
+
+
+model TamanhoProduto {
+  id        Int     @id @default(autoincrement())
+  produtoId Int     @map("produto_id")
+  tamanho   String
+  ativo     Boolean @default(true)
+  produto   Produto @relation(fields: [produtoId], references: [id])
+
+  @@map("tamanhos_produtos")
+}
+
+model InteresseProduto {
+  id        Int      @id @default(autoincrement())
+  produtoId Int      @map("produto_id")
+  criadoEm  DateTime @default(now()) @map("criado_em")
+  produto   Produto  @relation(fields: [produtoId], references: [id])
+
+  @@map("interesses_produtos")
+}
